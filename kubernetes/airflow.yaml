@@ -1,0 +1,419 @@
+apiVersion: batch/v1
+kind: Job
+metadata:
+  name: airflow-init
+  namespace: prime-analytics
+spec:
+  backoffLimit: 1
+  activeDeadlineSeconds: 1200
+  template:
+    metadata:
+      labels:
+        app: airflow-init
+    spec:
+      containers:
+      - name: airflow-init
+        image: prime-airflow:2.10.5
+        imagePullPolicy: IfNotPresent
+        env:
+        - name: CATALOG_PASSWORD
+          valueFrom:
+            secretKeyRef:
+              name: prime-secrets
+              key: CATALOG_PASSWORD
+        - name: AIRFLOW_DB_PASSWORD
+          valueFrom:
+            secretKeyRef:
+              name: prime-secrets
+              key: AIRFLOW_DB_PASSWORD
+        - name: MLFLOW_DB_PASSWORD
+          valueFrom:
+            secretKeyRef:
+              name: prime-secrets
+              key: MLFLOW_DB_PASSWORD
+        - name: HIVE_DB_PASSWORD
+          valueFrom:
+            secretKeyRef:
+              name: prime-secrets
+              key: HIVE_DB_PASSWORD
+        - name: AIRFLOW_SECRET_KEY
+          valueFrom:
+            secretKeyRef:
+              name: prime-secrets
+              key: AIRFLOW_SECRET_KEY
+        - name: AIRFLOW_ADMIN_PASSWORD
+          valueFrom:
+            secretKeyRef:
+              name: prime-secrets
+              key: AIRFLOW_ADMIN_PASSWORD
+        - name: PROJECT_ROOT
+          value: /workspace
+        - name: PYTHONPATH
+          value: /workspace
+        - name: DATABASE_URL
+          value: postgresql://catalog:$(CATALOG_PASSWORD)@postgres:5432/catalog
+        - name: MLFLOW_TRACKING_URI
+          value: http://mlflow:5000
+        - name: HDFS_URL
+          value: hdfs://namenode:9000
+        - name: WEBHDFS_URL
+          value: http://namenode:9870
+        - name: OMP_NUM_THREADS
+          value: '1'
+        - name: OPENBLAS_NUM_THREADS
+          value: '1'
+        - name: MKL_NUM_THREADS
+          value: '1'
+        - name: AIRFLOW__CORE__EXECUTOR
+          value: LocalExecutor
+        - name: AIRFLOW__CORE__LOAD_EXAMPLES
+          value: 'false'
+        - name: AIRFLOW__CORE__PARALLELISM
+          value: '1'
+        - name: AIRFLOW__CORE__MAX_ACTIVE_TASKS_PER_DAG
+          value: '1'
+        - name: AIRFLOW__API__AUTH_BACKENDS
+          value: airflow.api.auth.backend.basic_auth
+        - name: AIRFLOW__WEBSERVER__WORKERS
+          value: '1'
+        - name: AIRFLOW__SCHEDULER__PARSING_PROCESSES
+          value: '1'
+        - name: AIRFLOW__DATABASE__SQL_ALCHEMY_CONN
+          value: postgresql+psycopg2://airflow:$(AIRFLOW_DB_PASSWORD)@postgres:5432/airflow
+        - name: AIRFLOW__WEBSERVER__SECRET_KEY
+          value: $(AIRFLOW_SECRET_KEY)
+        - name: ADMIN_PASSWORD
+          value: $(AIRFLOW_ADMIN_PASSWORD)
+        resources:
+          requests:
+            cpu: 100m
+            memory: 128Mi
+          limits:
+            cpu: '2'
+            memory: 512Mi
+        args:
+        - bash
+        - -c
+        - airflow db migrate && (airflow users list | grep -q admin || airflow users
+          create --username admin --password $ADMIN_PASSWORD --firstname Prime --lastname
+          Admin --role Admin --email admin@example.local)
+      volumes: []
+      enableServiceLinks: false
+      securityContext:
+        fsGroup: 0
+      restartPolicy: Never
+---
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: airflow-scheduler
+  namespace: prime-analytics
+spec:
+  replicas: 1
+  selector:
+    matchLabels:
+      app: airflow-scheduler
+  template:
+    metadata:
+      labels:
+        app: airflow-scheduler
+    spec:
+      containers:
+      - name: airflow-scheduler
+        image: prime-airflow:2.10.5
+        imagePullPolicy: IfNotPresent
+        env:
+        - name: CATALOG_PASSWORD
+          valueFrom:
+            secretKeyRef:
+              name: prime-secrets
+              key: CATALOG_PASSWORD
+        - name: AIRFLOW_DB_PASSWORD
+          valueFrom:
+            secretKeyRef:
+              name: prime-secrets
+              key: AIRFLOW_DB_PASSWORD
+        - name: MLFLOW_DB_PASSWORD
+          valueFrom:
+            secretKeyRef:
+              name: prime-secrets
+              key: MLFLOW_DB_PASSWORD
+        - name: HIVE_DB_PASSWORD
+          valueFrom:
+            secretKeyRef:
+              name: prime-secrets
+              key: HIVE_DB_PASSWORD
+        - name: AIRFLOW_SECRET_KEY
+          valueFrom:
+            secretKeyRef:
+              name: prime-secrets
+              key: AIRFLOW_SECRET_KEY
+        - name: AIRFLOW_ADMIN_PASSWORD
+          valueFrom:
+            secretKeyRef:
+              name: prime-secrets
+              key: AIRFLOW_ADMIN_PASSWORD
+        - name: PROJECT_ROOT
+          value: /workspace
+        - name: PYTHONPATH
+          value: /workspace
+        - name: DATABASE_URL
+          value: postgresql://catalog:$(CATALOG_PASSWORD)@postgres:5432/catalog
+        - name: MLFLOW_TRACKING_URI
+          value: http://mlflow:5000
+        - name: HDFS_URL
+          value: hdfs://namenode:9000
+        - name: WEBHDFS_URL
+          value: http://namenode:9870
+        - name: OMP_NUM_THREADS
+          value: '1'
+        - name: OPENBLAS_NUM_THREADS
+          value: '1'
+        - name: MKL_NUM_THREADS
+          value: '1'
+        - name: AIRFLOW__CORE__EXECUTOR
+          value: LocalExecutor
+        - name: AIRFLOW__CORE__LOAD_EXAMPLES
+          value: 'false'
+        - name: AIRFLOW__CORE__PARALLELISM
+          value: '1'
+        - name: AIRFLOW__CORE__MAX_ACTIVE_TASKS_PER_DAG
+          value: '1'
+        - name: AIRFLOW__API__AUTH_BACKENDS
+          value: airflow.api.auth.backend.basic_auth
+        - name: AIRFLOW__WEBSERVER__WORKERS
+          value: '1'
+        - name: AIRFLOW__SCHEDULER__PARSING_PROCESSES
+          value: '1'
+        - name: AIRFLOW__DATABASE__SQL_ALCHEMY_CONN
+          value: postgresql+psycopg2://airflow:$(AIRFLOW_DB_PASSWORD)@postgres:5432/airflow
+        - name: AIRFLOW__WEBSERVER__SECRET_KEY
+          value: $(AIRFLOW_SECRET_KEY)
+        - name: ADMIN_PASSWORD
+          value: $(AIRFLOW_ADMIN_PASSWORD)
+        resources:
+          requests:
+            cpu: 100m
+            memory: 128Mi
+          limits:
+            cpu: '2'
+            memory: 1536Mi
+        volumeMounts:
+        - name: mount-0
+          mountPath: /workspace
+          readOnly: true
+        - name: mount-1
+          mountPath: /workspace/data
+          readOnly: false
+        - name: mount-2
+          mountPath: /workspace/machine-learning/artifacts
+          readOnly: false
+        - &id001
+          name: mount-3
+          mountPath: /workspace/evidence
+          readOnly: false
+        - name: mount-4
+          mountPath: /opt/airflow/dags
+          readOnly: true
+        - name: mount-5
+          mountPath: /opt/airflow/logs
+          readOnly: false
+        args:
+        - scheduler
+      volumes:
+      - name: mount-0
+        hostPath:
+          path: /project/
+          type: Directory
+      - name: mount-1
+        persistentVolumeClaim:
+          claimName: processed-data
+      - name: mount-2
+        persistentVolumeClaim:
+          claimName: model-data
+      - name: mount-3
+        hostPath:
+          path: /project/evidence/13-kubernetes/runtime
+          type: Directory
+      - name: mount-4
+        hostPath:
+          path: /project/airflow/dags
+          type: Directory
+      - name: mount-5
+        persistentVolumeClaim:
+          claimName: airflow-logs
+      enableServiceLinks: false
+      securityContext:
+        fsGroup: 0
+      initContainers:
+      - name: prepare-evidence
+        image: prime-airflow:2.10.5
+        imagePullPolicy: IfNotPresent
+        command:
+        - python
+        - -c
+        - from pathlib import Path; root=Path('/workspace/evidence'); names=['','04-spark-etl','05-hive','07-postgresql','09-machine-learning','10-mlflow'];
+          [(p.mkdir(parents=True,exist_ok=True),p.chmod(0o777)) for p in [root/n for
+          n in names]]; print('Shared evidence directories prepared for root and Airflow
+          UID 50000')
+        securityContext:
+          runAsUser: 0
+        volumeMounts:
+        - *id001
+        resources:
+          requests:
+            cpu: 50m
+            memory: 32Mi
+          limits:
+            cpu: 500m
+            memory: 128Mi
+---
+apiVersion: v1
+kind: Service
+metadata:
+  name: airflow-scheduler
+  namespace: prime-analytics
+spec:
+  selector:
+    app: airflow-scheduler
+  ports:
+  - name: tcp-7078
+    port: 7078
+    targetPort: 7078
+  - name: tcp-7079
+    port: 7079
+    targetPort: 7079
+---
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: airflow-webserver
+  namespace: prime-analytics
+spec:
+  replicas: 1
+  selector:
+    matchLabels:
+      app: airflow-webserver
+  template:
+    metadata:
+      labels:
+        app: airflow-webserver
+    spec:
+      containers:
+      - name: airflow-webserver
+        image: prime-airflow:2.10.5
+        imagePullPolicy: IfNotPresent
+        env:
+        - name: CATALOG_PASSWORD
+          valueFrom:
+            secretKeyRef:
+              name: prime-secrets
+              key: CATALOG_PASSWORD
+        - name: AIRFLOW_DB_PASSWORD
+          valueFrom:
+            secretKeyRef:
+              name: prime-secrets
+              key: AIRFLOW_DB_PASSWORD
+        - name: MLFLOW_DB_PASSWORD
+          valueFrom:
+            secretKeyRef:
+              name: prime-secrets
+              key: MLFLOW_DB_PASSWORD
+        - name: HIVE_DB_PASSWORD
+          valueFrom:
+            secretKeyRef:
+              name: prime-secrets
+              key: HIVE_DB_PASSWORD
+        - name: AIRFLOW_SECRET_KEY
+          valueFrom:
+            secretKeyRef:
+              name: prime-secrets
+              key: AIRFLOW_SECRET_KEY
+        - name: AIRFLOW_ADMIN_PASSWORD
+          valueFrom:
+            secretKeyRef:
+              name: prime-secrets
+              key: AIRFLOW_ADMIN_PASSWORD
+        - name: PROJECT_ROOT
+          value: /workspace
+        - name: PYTHONPATH
+          value: /workspace
+        - name: DATABASE_URL
+          value: postgresql://catalog:$(CATALOG_PASSWORD)@postgres:5432/catalog
+        - name: MLFLOW_TRACKING_URI
+          value: http://mlflow:5000
+        - name: HDFS_URL
+          value: hdfs://namenode:9000
+        - name: WEBHDFS_URL
+          value: http://namenode:9870
+        - name: OMP_NUM_THREADS
+          value: '1'
+        - name: OPENBLAS_NUM_THREADS
+          value: '1'
+        - name: MKL_NUM_THREADS
+          value: '1'
+        - name: AIRFLOW__CORE__EXECUTOR
+          value: LocalExecutor
+        - name: AIRFLOW__CORE__LOAD_EXAMPLES
+          value: 'false'
+        - name: AIRFLOW__CORE__PARALLELISM
+          value: '1'
+        - name: AIRFLOW__CORE__MAX_ACTIVE_TASKS_PER_DAG
+          value: '1'
+        - name: AIRFLOW__API__AUTH_BACKENDS
+          value: airflow.api.auth.backend.basic_auth
+        - name: AIRFLOW__WEBSERVER__WORKERS
+          value: '1'
+        - name: AIRFLOW__SCHEDULER__PARSING_PROCESSES
+          value: '1'
+        - name: AIRFLOW__DATABASE__SQL_ALCHEMY_CONN
+          value: postgresql+psycopg2://airflow:$(AIRFLOW_DB_PASSWORD)@postgres:5432/airflow
+        - name: AIRFLOW__WEBSERVER__SECRET_KEY
+          value: $(AIRFLOW_SECRET_KEY)
+        - name: ADMIN_PASSWORD
+          value: $(AIRFLOW_ADMIN_PASSWORD)
+        resources:
+          requests:
+            cpu: 100m
+            memory: 128Mi
+          limits:
+            cpu: '2'
+            memory: 768Mi
+        volumeMounts:
+        - name: mount-0
+          mountPath: /opt/airflow/dags
+          readOnly: true
+        - name: mount-1
+          mountPath: /opt/airflow/logs
+          readOnly: false
+        args:
+        - webserver
+        readinessProbe:
+          tcpSocket:
+            port: 8080
+          initialDelaySeconds: 20
+          periodSeconds: 15
+      volumes:
+      - name: mount-0
+        hostPath:
+          path: /project/airflow/dags
+          type: Directory
+      - name: mount-1
+        persistentVolumeClaim:
+          claimName: airflow-logs
+      enableServiceLinks: false
+      securityContext:
+        fsGroup: 0
+---
+apiVersion: v1
+kind: Service
+metadata:
+  name: airflow-webserver
+  namespace: prime-analytics
+spec:
+  selector:
+    app: airflow-webserver
+  ports:
+  - name: tcp-8080
+    port: 8080
+    targetPort: 8080

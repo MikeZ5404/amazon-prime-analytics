@@ -1,0 +1,434 @@
+apiVersion: apps/v1
+kind: StatefulSet
+metadata:
+  name: namenode
+  namespace: prime-analytics
+spec:
+  replicas: 1
+  selector:
+    matchLabels:
+      app: namenode
+  template:
+    metadata:
+      labels:
+        app: namenode
+    spec:
+      containers:
+      - name: namenode
+        image: apache/hive:4.0.1
+        imagePullPolicy: IfNotPresent
+        env:
+        - name: CATALOG_PASSWORD
+          valueFrom:
+            secretKeyRef:
+              name: prime-secrets
+              key: CATALOG_PASSWORD
+        - name: AIRFLOW_DB_PASSWORD
+          valueFrom:
+            secretKeyRef:
+              name: prime-secrets
+              key: AIRFLOW_DB_PASSWORD
+        - name: MLFLOW_DB_PASSWORD
+          valueFrom:
+            secretKeyRef:
+              name: prime-secrets
+              key: MLFLOW_DB_PASSWORD
+        - name: HIVE_DB_PASSWORD
+          valueFrom:
+            secretKeyRef:
+              name: prime-secrets
+              key: HIVE_DB_PASSWORD
+        - name: AIRFLOW_SECRET_KEY
+          valueFrom:
+            secretKeyRef:
+              name: prime-secrets
+              key: AIRFLOW_SECRET_KEY
+        - name: AIRFLOW_ADMIN_PASSWORD
+          valueFrom:
+            secretKeyRef:
+              name: prime-secrets
+              key: AIRFLOW_ADMIN_PASSWORD
+        - name: HADOOP_CONF_DIR
+          value: /conf
+        - name: HADOOP_HEAPSIZE
+          value: '256'
+        resources:
+          requests:
+            cpu: 100m
+            memory: 128Mi
+          limits:
+            cpu: '2'
+            memory: 768Mi
+        volumeMounts:
+        - name: mount-0
+          mountPath: /hadoop/dfs/name
+          readOnly: false
+        - name: mount-1
+          mountPath: /conf
+          readOnly: true
+        command:
+        - bash
+        - -c
+        - mkdir -p /hadoop/dfs/name; if [ ! -f /hadoop/dfs/name/current/VERSION ];
+          then hdfs namenode -format -nonInteractive; fi; exec hdfs namenode
+        readinessProbe:
+          tcpSocket:
+            port: 9000
+          initialDelaySeconds: 20
+          periodSeconds: 15
+      volumes:
+      - name: mount-0
+        persistentVolumeClaim:
+          claimName: namenode-data
+      - name: mount-1
+        hostPath:
+          path: /project/infrastructure/hadoop
+          type: Directory
+      enableServiceLinks: false
+      securityContext:
+        fsGroup: 0
+        runAsUser: 0
+  serviceName: namenode
+---
+apiVersion: v1
+kind: Service
+metadata:
+  name: namenode
+  namespace: prime-analytics
+spec:
+  selector:
+    app: namenode
+  ports:
+  - name: tcp-9000
+    port: 9000
+    targetPort: 9000
+  - name: tcp-9870
+    port: 9870
+    targetPort: 9870
+---
+apiVersion: apps/v1
+kind: StatefulSet
+metadata:
+  name: datanode
+  namespace: prime-analytics
+spec:
+  replicas: 1
+  selector:
+    matchLabels:
+      app: datanode
+  template:
+    metadata:
+      labels:
+        app: datanode
+    spec:
+      containers:
+      - name: datanode
+        image: apache/hive:4.0.1
+        imagePullPolicy: IfNotPresent
+        env:
+        - name: CATALOG_PASSWORD
+          valueFrom:
+            secretKeyRef:
+              name: prime-secrets
+              key: CATALOG_PASSWORD
+        - name: AIRFLOW_DB_PASSWORD
+          valueFrom:
+            secretKeyRef:
+              name: prime-secrets
+              key: AIRFLOW_DB_PASSWORD
+        - name: MLFLOW_DB_PASSWORD
+          valueFrom:
+            secretKeyRef:
+              name: prime-secrets
+              key: MLFLOW_DB_PASSWORD
+        - name: HIVE_DB_PASSWORD
+          valueFrom:
+            secretKeyRef:
+              name: prime-secrets
+              key: HIVE_DB_PASSWORD
+        - name: AIRFLOW_SECRET_KEY
+          valueFrom:
+            secretKeyRef:
+              name: prime-secrets
+              key: AIRFLOW_SECRET_KEY
+        - name: AIRFLOW_ADMIN_PASSWORD
+          valueFrom:
+            secretKeyRef:
+              name: prime-secrets
+              key: AIRFLOW_ADMIN_PASSWORD
+        - name: HADOOP_CONF_DIR
+          value: /conf
+        - name: HADOOP_HEAPSIZE
+          value: '256'
+        resources:
+          requests:
+            cpu: 100m
+            memory: 128Mi
+          limits:
+            cpu: '2'
+            memory: 768Mi
+        volumeMounts:
+        - name: mount-0
+          mountPath: /hadoop/dfs/data
+          readOnly: false
+        - name: mount-1
+          mountPath: /conf
+          readOnly: true
+        command:
+        - hdfs
+        - datanode
+        readinessProbe:
+          tcpSocket:
+            port: 9864
+          initialDelaySeconds: 20
+          periodSeconds: 15
+      volumes:
+      - name: mount-0
+        persistentVolumeClaim:
+          claimName: datanode-data
+      - name: mount-1
+        hostPath:
+          path: /project/infrastructure/hadoop
+          type: Directory
+      enableServiceLinks: false
+      securityContext:
+        fsGroup: 0
+        runAsUser: 0
+  serviceName: datanode
+---
+apiVersion: v1
+kind: Service
+metadata:
+  name: datanode
+  namespace: prime-analytics
+spec:
+  selector:
+    app: datanode
+  ports:
+  - name: tcp-9864
+    port: 9864
+    targetPort: 9864
+  - name: tcp-9866
+    port: 9866
+    targetPort: 9866
+  - name: tcp-9867
+    port: 9867
+    targetPort: 9867
+---
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: spark-master
+  namespace: prime-analytics
+spec:
+  replicas: 1
+  selector:
+    matchLabels:
+      app: spark-master
+  template:
+    metadata:
+      labels:
+        app: spark-master
+    spec:
+      containers:
+      - name: spark-master
+        image: apache/spark:3.5.3-python3
+        imagePullPolicy: IfNotPresent
+        env:
+        - name: CATALOG_PASSWORD
+          valueFrom:
+            secretKeyRef:
+              name: prime-secrets
+              key: CATALOG_PASSWORD
+        - name: AIRFLOW_DB_PASSWORD
+          valueFrom:
+            secretKeyRef:
+              name: prime-secrets
+              key: AIRFLOW_DB_PASSWORD
+        - name: MLFLOW_DB_PASSWORD
+          valueFrom:
+            secretKeyRef:
+              name: prime-secrets
+              key: MLFLOW_DB_PASSWORD
+        - name: HIVE_DB_PASSWORD
+          valueFrom:
+            secretKeyRef:
+              name: prime-secrets
+              key: HIVE_DB_PASSWORD
+        - name: AIRFLOW_SECRET_KEY
+          valueFrom:
+            secretKeyRef:
+              name: prime-secrets
+              key: AIRFLOW_SECRET_KEY
+        - name: AIRFLOW_ADMIN_PASSWORD
+          valueFrom:
+            secretKeyRef:
+              name: prime-secrets
+              key: AIRFLOW_ADMIN_PASSWORD
+        - name: SPARK_DAEMON_MEMORY
+          value: 256m
+        - name: POD_IP
+          valueFrom:
+            fieldRef:
+              fieldPath: status.podIP
+        - name: SPARK_LOCAL_IP
+          valueFrom:
+            fieldRef:
+              fieldPath: status.podIP
+        resources:
+          requests:
+            cpu: 100m
+            memory: 128Mi
+          limits:
+            cpu: '2'
+            memory: 512Mi
+        command:
+        - /opt/spark/bin/spark-class
+        - org.apache.spark.deploy.master.Master
+        - --host
+        - $(POD_IP)
+        readinessProbe:
+          tcpSocket:
+            port: 7077
+          initialDelaySeconds: 20
+          periodSeconds: 15
+      volumes: []
+      enableServiceLinks: false
+      securityContext:
+        fsGroup: 0
+---
+apiVersion: v1
+kind: Service
+metadata:
+  name: spark-master
+  namespace: prime-analytics
+spec:
+  selector:
+    app: spark-master
+  ports:
+  - name: tcp-7077
+    port: 7077
+    targetPort: 7077
+  - name: tcp-8080
+    port: 8080
+    targetPort: 8080
+---
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: spark-worker
+  namespace: prime-analytics
+spec:
+  replicas: 1
+  selector:
+    matchLabels:
+      app: spark-worker
+  template:
+    metadata:
+      labels:
+        app: spark-worker
+    spec:
+      containers:
+      - name: spark-worker
+        image: prime-etl:1.0.0
+        imagePullPolicy: IfNotPresent
+        env:
+        - name: CATALOG_PASSWORD
+          valueFrom:
+            secretKeyRef:
+              name: prime-secrets
+              key: CATALOG_PASSWORD
+        - name: AIRFLOW_DB_PASSWORD
+          valueFrom:
+            secretKeyRef:
+              name: prime-secrets
+              key: AIRFLOW_DB_PASSWORD
+        - name: MLFLOW_DB_PASSWORD
+          valueFrom:
+            secretKeyRef:
+              name: prime-secrets
+              key: MLFLOW_DB_PASSWORD
+        - name: HIVE_DB_PASSWORD
+          valueFrom:
+            secretKeyRef:
+              name: prime-secrets
+              key: HIVE_DB_PASSWORD
+        - name: AIRFLOW_SECRET_KEY
+          valueFrom:
+            secretKeyRef:
+              name: prime-secrets
+              key: AIRFLOW_SECRET_KEY
+        - name: AIRFLOW_ADMIN_PASSWORD
+          valueFrom:
+            secretKeyRef:
+              name: prime-secrets
+              key: AIRFLOW_ADMIN_PASSWORD
+        - name: PYTHONPATH
+          value: /workspace
+        - name: SPARK_DAEMON_MEMORY
+          value: 256m
+        - name: POD_IP
+          valueFrom:
+            fieldRef:
+              fieldPath: status.podIP
+        - name: SPARK_LOCAL_IP
+          valueFrom:
+            fieldRef:
+              fieldPath: status.podIP
+        resources:
+          requests:
+            cpu: 100m
+            memory: 128Mi
+          limits:
+            cpu: '2'
+            memory: 1280Mi
+        volumeMounts:
+        - name: mount-0
+          mountPath: /workspace/data
+          readOnly: false
+        - name: mount-1
+          mountPath: /workspace/machine-learning/artifacts
+          readOnly: false
+        - name: mount-2
+          mountPath: /workspace/evidence
+          readOnly: false
+        command:
+        - /opt/spark/bin/spark-class
+        - org.apache.spark.deploy.worker.Worker
+        - --cores
+        - '1'
+        - --memory
+        - 768m
+        - spark://spark-master:7077
+        readinessProbe:
+          tcpSocket:
+            port: 8081
+          initialDelaySeconds: 20
+          periodSeconds: 15
+      volumes:
+      - name: mount-0
+        persistentVolumeClaim:
+          claimName: processed-data
+      - name: mount-1
+        persistentVolumeClaim:
+          claimName: model-data
+      - name: mount-2
+        hostPath:
+          path: /project/evidence/13-kubernetes/runtime
+          type: Directory
+      enableServiceLinks: false
+      securityContext:
+        fsGroup: 0
+---
+apiVersion: v1
+kind: Service
+metadata:
+  name: spark-worker
+  namespace: prime-analytics
+spec:
+  selector:
+    app: spark-worker
+  ports:
+  - name: tcp-8081
+    port: 8081
+    targetPort: 8081

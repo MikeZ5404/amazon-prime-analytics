@@ -1,0 +1,17 @@
+fastapi==0.115.12
+uvicorn==0.34.2
+psycopg[binary]==3.2.9
+pandas==2.2.3
+pyarrow==19.0.1
+scikit-learn==1.6.1
+mlflow==2.22.0
+joblib==1.4.2
+requests==2.32.3
+matplotlib==3.10.1
+pytest==8.3.5
+httpx==0.28.1
+PyYAML==6.0.2
+python-docx==1.1.2
+python-pptx==1.0.2
+PyMuPDF==1.25.5
+

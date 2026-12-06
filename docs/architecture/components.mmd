@@ -1,0 +1,22 @@
+flowchart LR
+ subgraph ETL
+  Ingest[ingestion: esquema y SHA-256] --> Validate[validation: condiciones]
+  Validate --> Clean[cleaning: expresiones Spark]
+  Clean --> Pipeline[pipeline: Spark SQL y Parquet]
+  Pipeline --> Load[loading: transacción PostgreSQL]
+ end
+ subgraph Backend
+  Routes[main: rutas REST] --> Schemas[schemas: Pydantic]
+  Routes --> Repo[repository: SQL parametrizado]
+  Routes --> Inference[model_service: caché, hash e inferencia]
+ end
+ subgraph ML
+  Prepare[Etiquetas, duplicados y clases raras] --> Split[80/20 estratificado]
+  Split --> CV[TF-IDF + codificación dentro de CV de 3 pliegues]
+  CV --> Selection[Mayor F1 macro en validación]
+  Selection --> Test[Evaluación única en prueba]
+  Selection --> Gate[Margen de validación frente a Dummy]
+  Test --> Registry[MLflow y artefactos por versión]
+  Gate --> Pointer[Publicación atómica del puntero]
+ end
+

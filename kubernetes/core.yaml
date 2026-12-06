@@ -1,0 +1,308 @@
+apiVersion: apps/v1
+kind: StatefulSet
+metadata:
+  name: postgres
+  namespace: prime-analytics
+spec:
+  replicas: 1
+  selector:
+    matchLabels:
+      app: postgres
+  template:
+    metadata:
+      labels:
+        app: postgres
+    spec:
+      containers:
+      - name: postgres
+        image: postgres:16.8-bookworm
+        imagePullPolicy: IfNotPresent
+        env:
+        - name: CATALOG_PASSWORD
+          valueFrom:
+            secretKeyRef:
+              name: prime-secrets
+              key: CATALOG_PASSWORD
+        - name: AIRFLOW_DB_PASSWORD
+          valueFrom:
+            secretKeyRef:
+              name: prime-secrets
+              key: AIRFLOW_DB_PASSWORD
+        - name: MLFLOW_DB_PASSWORD
+          valueFrom:
+            secretKeyRef:
+              name: prime-secrets
+              key: MLFLOW_DB_PASSWORD
+        - name: HIVE_DB_PASSWORD
+          valueFrom:
+            secretKeyRef:
+              name: prime-secrets
+              key: HIVE_DB_PASSWORD
+        - name: AIRFLOW_SECRET_KEY
+          valueFrom:
+            secretKeyRef:
+              name: prime-secrets
+              key: AIRFLOW_SECRET_KEY
+        - name: AIRFLOW_ADMIN_PASSWORD
+          valueFrom:
+            secretKeyRef:
+              name: prime-secrets
+              key: AIRFLOW_ADMIN_PASSWORD
+        - name: POSTGRES_DB
+          value: catalog
+        - name: POSTGRES_USER
+          value: catalog
+        - name: POSTGRES_PASSWORD
+          value: $(CATALOG_PASSWORD)
+        resources:
+          requests:
+            cpu: 100m
+            memory: 128Mi
+          limits:
+            cpu: '2'
+            memory: 384Mi
+        volumeMounts:
+        - name: mount-0
+          mountPath: /var/lib/postgresql/data
+          readOnly: false
+        - name: mount-1
+          mountPath: /docker-entrypoint-initdb.d
+          readOnly: true
+        readinessProbe:
+          exec:
+            command:
+            - pg_isready
+            - -U
+            - catalog
+          initialDelaySeconds: 10
+          periodSeconds: 10
+      volumes:
+      - name: mount-0
+        persistentVolumeClaim:
+          claimName: postgres-data
+      - name: mount-1
+        hostPath:
+          path: /project/infrastructure/postgres/init
+          type: Directory
+      enableServiceLinks: false
+      securityContext:
+        fsGroup: 0
+  serviceName: postgres
+---
+apiVersion: v1
+kind: Service
+metadata:
+  name: postgres
+  namespace: prime-analytics
+spec:
+  selector:
+    app: postgres
+  ports:
+  - name: tcp-5432
+    port: 5432
+    targetPort: 5432
+---
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: backend
+  namespace: prime-analytics
+spec:
+  replicas: 0
+  selector:
+    matchLabels:
+      app: backend
+  template:
+    metadata:
+      labels:
+        app: backend
+    spec:
+      containers:
+      - name: backend
+        image: prime-backend:1.0.0
+        imagePullPolicy: IfNotPresent
+        env:
+        - name: CATALOG_PASSWORD
+          valueFrom:
+            secretKeyRef:
+              name: prime-secrets
+              key: CATALOG_PASSWORD
+        - name: AIRFLOW_DB_PASSWORD
+          valueFrom:
+            secretKeyRef:
+              name: prime-secrets
+              key: AIRFLOW_DB_PASSWORD
+        - name: MLFLOW_DB_PASSWORD
+          valueFrom:
+            secretKeyRef:
+              name: prime-secrets
+              key: MLFLOW_DB_PASSWORD
+        - name: HIVE_DB_PASSWORD
+          valueFrom:
+            secretKeyRef:
+              name: prime-secrets
+              key: HIVE_DB_PASSWORD
+        - name: AIRFLOW_SECRET_KEY
+          valueFrom:
+            secretKeyRef:
+              name: prime-secrets
+              key: AIRFLOW_SECRET_KEY
+        - name: AIRFLOW_ADMIN_PASSWORD
+          valueFrom:
+            secretKeyRef:
+              name: prime-secrets
+              key: AIRFLOW_ADMIN_PASSWORD
+        - name: PROJECT_ROOT
+          value: /workspace
+        - name: PYTHONPATH
+          value: /workspace
+        - name: DATABASE_URL
+          value: postgresql://catalog:$(CATALOG_PASSWORD)@postgres:5432/catalog
+        - name: MLFLOW_TRACKING_URI
+          value: http://mlflow:5000
+        - name: HDFS_URL
+          value: hdfs://namenode:9000
+        - name: WEBHDFS_URL
+          value: http://namenode:9870
+        - name: OMP_NUM_THREADS
+          value: '1'
+        - name: OPENBLAS_NUM_THREADS
+          value: '1'
+        - name: MKL_NUM_THREADS
+          value: '1'
+        resources:
+          requests:
+            cpu: 100m
+            memory: 128Mi
+          limits:
+            cpu: '2'
+            memory: 768Mi
+        volumeMounts:
+        - name: mount-0
+          mountPath: /workspace/data
+          readOnly: false
+        - name: mount-1
+          mountPath: /workspace/machine-learning/artifacts
+          readOnly: false
+        - name: mount-2
+          mountPath: /workspace/evidence
+          readOnly: false
+        readinessProbe:
+          httpGet:
+            path: /ready
+            port: 8000
+          initialDelaySeconds: 10
+          periodSeconds: 15
+        livenessProbe:
+          httpGet:
+            path: /health
+            port: 8000
+          initialDelaySeconds: 30
+          periodSeconds: 20
+      volumes:
+      - name: mount-0
+        persistentVolumeClaim:
+          claimName: processed-data
+      - name: mount-1
+        persistentVolumeClaim:
+          claimName: model-data
+      - name: mount-2
+        hostPath:
+          path: /project/evidence/13-kubernetes/runtime
+          type: Directory
+      enableServiceLinks: false
+      securityContext:
+        fsGroup: 0
+---
+apiVersion: v1
+kind: Service
+metadata:
+  name: backend
+  namespace: prime-analytics
+spec:
+  selector:
+    app: backend
+  ports:
+  - name: tcp-8000
+    port: 8000
+    targetPort: 8000
+---
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: frontend
+  namespace: prime-analytics
+spec:
+  replicas: 0
+  selector:
+    matchLabels:
+      app: frontend
+  template:
+    metadata:
+      labels:
+        app: frontend
+    spec:
+      containers:
+      - name: frontend
+        image: prime-frontend:1.0.0
+        imagePullPolicy: IfNotPresent
+        env:
+        - name: CATALOG_PASSWORD
+          valueFrom:
+            secretKeyRef:
+              name: prime-secrets
+              key: CATALOG_PASSWORD
+        - name: AIRFLOW_DB_PASSWORD
+          valueFrom:
+            secretKeyRef:
+              name: prime-secrets
+              key: AIRFLOW_DB_PASSWORD
+        - name: MLFLOW_DB_PASSWORD
+          valueFrom:
+            secretKeyRef:
+              name: prime-secrets
+              key: MLFLOW_DB_PASSWORD
+        - name: HIVE_DB_PASSWORD
+          valueFrom:
+            secretKeyRef:
+              name: prime-secrets
+              key: HIVE_DB_PASSWORD
+        - name: AIRFLOW_SECRET_KEY
+          valueFrom:
+            secretKeyRef:
+              name: prime-secrets
+              key: AIRFLOW_SECRET_KEY
+        - name: AIRFLOW_ADMIN_PASSWORD
+          valueFrom:
+            secretKeyRef:
+              name: prime-secrets
+              key: AIRFLOW_ADMIN_PASSWORD
+        resources:
+          requests:
+            cpu: 100m
+            memory: 128Mi
+          limits:
+            cpu: '2'
+            memory: 128Mi
+        readinessProbe:
+          tcpSocket:
+            port: 80
+          initialDelaySeconds: 20
+          periodSeconds: 15
+      volumes: []
+      enableServiceLinks: false
+      securityContext:
+        fsGroup: 0
+---
+apiVersion: v1
+kind: Service
+metadata:
+  name: frontend
+  namespace: prime-analytics
+spec:
+  selector:
+    app: frontend
+  ports:
+  - name: tcp-80
+    port: 80
+    targetPort: 80

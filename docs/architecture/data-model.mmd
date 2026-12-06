@@ -1,0 +1,31 @@
+erDiagram
+ contents ||--o{ content_genres : tiene
+ genres ||--o{ content_genres : clasifica
+ contents ||--o{ content_countries : registra
+ countries ||--o{ content_countries : identifica
+ contents {
+  text show_id PK
+  text title
+  text type
+  int release_year
+  text rating
+  int duration_minutes
+  int seasons
+  char source_sha256
+ }
+ genres { text name PK }
+ countries { text name PK }
+ content_genres {
+  text show_id PK,FK
+  text name PK,FK
+ }
+ content_countries {
+  text show_id PK,FK
+  text name PK,FK
+ }
+ etl_runs {
+  bigint id PK
+  timestamptz finished_at
+  jsonb metrics
+ }
+

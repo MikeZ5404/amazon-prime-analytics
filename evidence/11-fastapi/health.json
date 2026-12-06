@@ -1,0 +1,7 @@
+{
+  "service": "ok",
+  "database": true,
+  "catalog": true,
+  "model": true,
+  "ready": true
+}

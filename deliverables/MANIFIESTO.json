@@ -1,0 +1,10 @@
+{
+  "generated_at": "2026-12-05T22:51:59.916043+00:00",
+  "original_document_sha256": "0d5b7fe7cbbc40a490f4f761d867e1231071d558eda7b5c34d28e772b3f2b149",
+  "archive_sha256": "e03ff6dff483a6a012c90b3b629dbb2cbe99c4e7fe20b7042f76622b0b73f7fa",
+  "files": 517,
+  "secrets_check": "passed; exact local credential values absent",
+  "redacted_evidence_files": [],
+  "dataset_license": "CC0: Public Domain",
+  "dataset_included": true
+}

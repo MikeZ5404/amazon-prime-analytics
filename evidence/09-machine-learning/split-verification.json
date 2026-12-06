@@ -1,0 +1,16 @@
+{
+  "version": "20261205T205919Z-754e3687",
+  "train_rows": 7254,
+  "test_rows": 1814,
+  "overlap_ids": 0,
+  "overlap_title_year": 0,
+  "overlap_long_descriptions": 0,
+  "features": [
+    "description",
+    "listed_in",
+    "type",
+    "release_year"
+  ],
+  "target": "rating",
+  "passed": true
+}

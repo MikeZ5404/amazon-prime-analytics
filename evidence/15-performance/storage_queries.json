@@ -1,0 +1,51 @@
+{
+  "csv": {
+    "seconds": [
+      1.7705372499999612,
+      0.46216322100008256,
+      0.43477266900026734,
+      0.4402981670000372,
+      0.4061948339999617
+    ],
+    "mean": 0.702793228200062,
+    "median": 0.4402981670000372,
+    "result": [
+      {
+        "type": "TV Show",
+        "total": 1854
+      },
+      {
+        "type": "Movie",
+        "total": 7814
+      }
+    ]
+  },
+  "parquet": {
+    "seconds": [
+      0.7548767709999993,
+      0.6110438939999767,
+      0.4727604419999807,
+      0.2575234489995637,
+      0.23012478600003305
+    ],
+    "mean": 0.4652658683999107,
+    "median": 0.4727604419999807,
+    "result": [
+      {
+        "type": "TV Show",
+        "total": 1854
+      },
+      {
+        "type": "Movie",
+        "total": 7814
+      }
+    ]
+  },
+  "conditions": {
+    "spark_cache": "cleared per iteration",
+    "os_cache": "uncontrolled warm cache",
+    "repetitions": 5,
+    "query": "SELECT type,count(*) FROM comparison GROUP BY type",
+    "read_scope": "Same scalar snapshot, multiline CSV and Parquet; planning excluded"
+  }
+}

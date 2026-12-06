@@ -1,0 +1,25 @@
+{
+  "source": "https://www.kaggle.com/datasets/shivamb/amazon-prime-movies-and-tv-shows",
+  "author": "shivamb",
+  "historical_catalog": true,
+  "redistribution": "CC0 confirmado mediante API pública de Kaggle; conservar atribución de procedencia.",
+  "rows": 9668,
+  "columns": [
+    "show_id",
+    "type",
+    "title",
+    "director",
+    "cast",
+    "country",
+    "date_added",
+    "release_year",
+    "rating",
+    "duration",
+    "listed_in",
+    "description"
+  ],
+  "bytes": 3972416,
+  "sha256": "ba54b448affd40f0813e470365b6860e647aead3a51e9196b93205eb0f031e8f",
+  "captured_at": "2026-12-05T22:48:49.813101+00:00",
+  "license": "CC0: Public Domain"
+}

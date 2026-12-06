@@ -1,0 +1,10 @@
+{
+  "passed": true,
+  "startup_seconds": 221.8119999999999,
+  "verified": [
+    "API ready",
+    "frontend",
+    "MLflow health"
+  ],
+  "etl_or_training_executed": false
+}

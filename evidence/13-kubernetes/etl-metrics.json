@@ -1,0 +1,27 @@
+{
+  "started_at": "2026-12-05T22:01:48.787259+00:00",
+  "source_sha256": "ba54b448affd40f0813e470365b6860e647aead3a51e9196b93205eb0f031e8f",
+  "input": 9668,
+  "processed": 9668,
+  "rejected": 0,
+  "extraction_seconds": 14.752428941999824,
+  "transformation_seconds": 9.79844324900023,
+  "storage_seconds": 11.70799961800003,
+  "types": [
+    {
+      "type": "TV Show",
+      "total": 1854
+    },
+    {
+      "type": "Movie",
+      "total": 7814
+    }
+  ],
+  "mode": "spark-cluster-hdfs",
+  "csv_bytes": 4658324,
+  "parquet_bytes": 2592252,
+  "total_seconds": 39.93901927499974,
+  "loading_seconds": 15.388147083999684,
+  "rows_per_second": 242.06903863690488,
+  "published_postgres": true
+}

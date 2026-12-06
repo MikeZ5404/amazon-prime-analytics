@@ -1,0 +1,85 @@
+{
+  "started_at": "2026-12-05T21:04:42.729614+00:00",
+  "context": "prime-analytics",
+  "staged": true,
+  "integral": true,
+  "isolated_storage": true,
+  "compose_files_before": {
+    "data/processed/catalog.csv": "90b3d3f60e2958f127d43021c10538b76849c353fd188af585051b390280a4f3",
+    "data/processed/catalog.parquet": "b8eb78e5ce013f9d6d10b759bd79bede62ff5299bc7c2bebeadf2844d608d838",
+    "data/processed/etl_metrics.json": "2162d8823822988afcf54c68beb049b9878f35de478dd79081a7f5a8b83ea637",
+    "machine-learning/artifacts/published.json": "19d85a812af84b2578fc25b6e81df2f8a1d01311fd0eca7f0818eb7ef629cfdd"
+  },
+  "compose_files_after": {
+    "data/processed/catalog.csv": "90b3d3f60e2958f127d43021c10538b76849c353fd188af585051b390280a4f3",
+    "data/processed/catalog.parquet": "b8eb78e5ce013f9d6d10b759bd79bede62ff5299bc7c2bebeadf2844d608d838",
+    "data/processed/etl_metrics.json": "2162d8823822988afcf54c68beb049b9878f35de478dd79081a7f5a8b83ea637",
+    "machine-learning/artifacts/published.json": "19d85a812af84b2578fc25b6e81df2f8a1d01311fd0eca7f0818eb7ef629cfdd"
+  },
+  "storage": {
+    "processed": "PVC processed-data",
+    "models": "PVC model-data",
+    "evidence": "13-kubernetes/runtime"
+  },
+  "verified": [
+    "PostgreSQL",
+    "HDFS",
+    "Spark Master/Worker",
+    "Parquet",
+    "Hive",
+    "MLflow",
+    "training"
+  ],
+  "pending": [],
+  "airflow_runs": [
+    {
+      "conf": {},
+      "dag_id": "amazon_prime_ml_training",
+      "dag_run_id": "kubernetes__20261205T215703",
+      "data_interval_end": "2026-12-05T21:57:04.057553+00:00",
+      "data_interval_start": "2026-12-05T21:57:04.057553+00:00",
+      "end_date": "2026-12-05T21:58:04.621393+00:00",
+      "execution_date": "2026-12-05T21:57:04.057553+00:00",
+      "external_trigger": true,
+      "last_scheduling_decision": "2026-12-05T21:58:04.618838+00:00",
+      "logical_date": "2026-12-05T21:57:04.057553+00:00",
+      "note": null,
+      "run_type": "manual",
+      "start_date": "2026-12-05T21:57:16.232939+00:00",
+      "state": "success"
+    },
+    {
+      "conf": {},
+      "dag_id": "amazon_prime_etl_pipeline",
+      "dag_run_id": "kubernetes__20261205T215922",
+      "data_interval_end": "2026-12-05T21:59:22.333877+00:00",
+      "data_interval_start": "2026-12-05T21:59:22.333877+00:00",
+      "end_date": "2026-12-05T22:05:17.009261+00:00",
+      "execution_date": "2026-12-05T21:59:22.333877+00:00",
+      "external_trigger": true,
+      "last_scheduling_decision": "2026-12-05T22:05:17.006321+00:00",
+      "logical_date": "2026-12-05T21:59:22.333877+00:00",
+      "note": null,
+      "run_type": "manual",
+      "start_date": "2026-12-05T21:59:23.435211+00:00",
+      "state": "success"
+    },
+    {
+      "conf": {},
+      "dag_id": "amazon_prime_ml_training",
+      "dag_run_id": "manual__2026-12-05T22:05:16.317002+00:00",
+      "data_interval_end": "2026-12-05T22:05:16.317002+00:00",
+      "data_interval_start": "2026-12-05T22:05:16.317002+00:00",
+      "end_date": "2026-12-05T22:06:42.745278+00:00",
+      "execution_date": "2026-12-05T22:05:16.317002+00:00",
+      "external_trigger": true,
+      "last_scheduling_decision": "2026-12-05T22:06:42.743747+00:00",
+      "logical_date": "2026-12-05T22:05:16.317002+00:00",
+      "note": null,
+      "run_type": "manual",
+      "start_date": "2026-12-05T22:05:16.938232+00:00",
+      "state": "success"
+    }
+  ],
+  "resource_strategy": "4 GiB, one task at a time; Spark, Hive and MLflow are scaled at real task boundaries"
+}

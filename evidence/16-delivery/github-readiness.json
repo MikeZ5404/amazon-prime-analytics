@@ -1,0 +1,33 @@
+{
+  "checked_at": "2026-12-05T22:51:56.722217+00:00",
+  "passed": true,
+  "repository_initialized": false,
+  "tracked_files": 0,
+  "prospective_files": 232,
+  "prospective_bytes": 21392622,
+  "ignore_cases_verified": 15,
+  "largest_files": [
+    [
+      4387511,
+      "docs/informe/Informe_Amazon_Prime.docx"
+    ],
+    [
+      4087204,
+      "docs/informe/base/Capitulos_1_y_2_aprobados.docx"
+    ],
+    [
+      3972416,
+      "data/raw/amazon_prime_titles.csv"
+    ],
+    [
+      2592252,
+      "data/processed/catalog.parquet"
+    ],
+    [
+      1503072,
+      "docs/informe/Informe_Amazon_Prime.pdf"
+    ]
+  ],
+  "issues": [],
+  "git_mutations": "none in the project; no commits, branches, remotes or push"
+}

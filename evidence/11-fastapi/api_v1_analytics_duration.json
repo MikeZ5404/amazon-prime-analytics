@@ -1,0 +1,78 @@
+{
+  "summary": {
+    "average_minutes": 91.42888262429523,
+    "min_minutes": 1,
+    "max_minutes": 601,
+    "unknown_movies": 10
+  },
+  "seasons": [
+    {
+      "name": 1,
+      "total": 1342
+    },
+    {
+      "name": 2,
+      "total": 229
+    },
+    {
+      "name": 3,
+      "total": 110
+    },
+    {
+      "name": 4,
+      "total": 62
+    },
+    {
+      "name": 5,
+      "total": 39
+    },
+    {
+      "name": 6,
+      "total": 23
+    },
+    {
+      "name": 7,
+      "total": 15
+    },
+    {
+      "name": 8,
+      "total": 10
+    },
+    {
+      "name": 9,
+      "total": 6
+    },
+    {
+      "name": 10,
+      "total": 5
+    },
+    {
+      "name": 11,
+      "total": 3
+    },
+    {
+      "name": 12,
+      "total": 3
+    },
+    {
+      "name": 14,
+      "total": 3
+    },
+    {
+      "name": 15,
+      "total": 1
+    },
+    {
+      "name": 19,
+      "total": 1
+    },
+    {
+      "name": 21,
+      "total": 1
+    },
+    {
+      "name": 29,
+      "total": 1
+    }
+  ]
+}

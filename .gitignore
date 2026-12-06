@@ -1,0 +1,73 @@
+# Python and frontend outputs
+.venv/
+venv/
+.tools/
+__pycache__/
+*.py[cod]
+.pytest_cache/
+.coverage
+htmlcov/
+node_modules/
+dist/
+*.tsbuildinfo
+
+# Local credentials; keep the public template
+.env
+.env.*
+!.env.example
+*.pem
+*.key
+service-account*.json
+
+# Editors and local Windows state
+.idea/
+.vscode/
+.DS_Store
+Thumbs.db
+Microsoft/
+
+# Regenerable runtime/test reports; retain academic figures and metrics
+*.log
+*.tmp
+*.pid
+playwright-report/
+test-results/
+evidence/14-testing/*.xml
+evidence/14-testing/playwright.json
+evidence/14-testing/diagnostics/
+evidence/02-docker/environment.json
+evidence/13-kubernetes/playwright.json
+evidence/13-kubernetes/runtime/
+kubernetes/workloads/
+mlruns/
+airflow/logs/
+airflow/airflow.db
+spark-warehouse/
+metastore_db/
+derby.log
+
+# Canonical CSV/Parquet/metrics are versionable. The scalar CSV and trained
+# model histories are regenerated or delivered in ZIP; no extension is ignored.
+/amazon_prime_titles.csv
+/data/processed/catalog.csv
+/machine-learning/artifacts/
+/deliverables/*.zip
+
+# Archivos temporales de Microsoft Office
+~$*.docx
+~$*.pptx
+~$*.xlsx
+
+# Archivos locales de Docker y bases de datos
+*.vhdx
+*.sqlite
+*.sqlite3
+
+# Archivos de respaldo temporales
+*.bak
+*.swp
+
+# Documentación académica privada
+/docs/informe/
+/deliverables/Defensa_Amazon_Prime.pptx
+/docs/GUION_DEFENSA.md

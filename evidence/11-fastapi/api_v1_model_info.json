@@ -1,0 +1,72 @@
+{
+  "version": "20261205T205919Z-754e3687",
+  "algorithm": "logistic_c3",
+  "dataset_sha256": "b8eb78e5ce013f9d6d10b759bd79bede62ff5299bc7c2bebeadf2844d608d838",
+  "code_sha256": "c000f2e7ed63e7252d395f854e2eda7f576aa005e9da798d1473a970324ecd09",
+  "trained_at": "2026-12-05T20:59:19.951118+00:00",
+  "total_catalog": 9668,
+  "eligible": 9068,
+  "train_rows": 7254,
+  "test_rows": 1814,
+  "excluded_rare_classes": {
+    "NC-17": 3,
+    "AGES_18_": 3,
+    "NOT_RATE": 3,
+    "AGES_16_": 2,
+    "ALL_AGES": 1
+  },
+  "class_distribution": {
+    "13+": 2067,
+    "16+": 1507,
+    "18+": 1235,
+    "ALL": 1185,
+    "R": 1000,
+    "PG-13": 382,
+    "7+": 374,
+    "PG": 249,
+    "NR": 215,
+    "TV-14": 207,
+    "TV-PG": 168,
+    "TV-NR": 90,
+    "G": 90,
+    "TV-G": 79,
+    "TV-MA": 76,
+    "TV-Y": 74,
+    "TV-Y7": 39,
+    "UNRATED": 31
+  },
+  "labels": [
+    "13+",
+    "16+",
+    "18+",
+    "7+",
+    "ALL",
+    "G",
+    "NR",
+    "PG",
+    "PG-13",
+    "R",
+    "TV-14",
+    "TV-G",
+    "TV-MA",
+    "TV-NR",
+    "TV-PG",
+    "TV-Y",
+    "TV-Y7",
+    "UNRATED"
+  ],
+  "validation_f1_macro": {
+    "baseline": 0.020620485760263464,
+    "logistic_c1": 0.28083617398851035,
+    "logistic_c3": 0.28848452829930255
+  },
+  "publication_gate": {
+    "margin": 0.02,
+    "passed": true
+  },
+  "deduplication": "Normalized title/year and identical normalized description >=40 chars",
+  "training_seconds": 28.768890187000125,
+  "seed": 42,
+  "mlflow_model_uri": "runs:/bd4a52690e90408a89cc5b53f70ea140/pipeline",
+  "registry_version": "7"
+}

@@ -1,0 +1,33 @@
+flowchart LR
+ analyst["Analista<br/>[Persona]"]
+ subgraph system["Prime Analytics · Modelo C4 / Nivel 2: contenedores"]
+  direction TB
+  frontend["Frontend · React / Vite / Nginx<br/>Dashboard, catálogo y predicción"]
+  api["Backend · FastAPI<br/>Consultas e inferencia"]
+  postgres[("PostgreSQL 16.8<br/>Catálogo y bases independientes")]
+  airflow["Airflow 2.10.5<br/>LocalExecutor · dos DAGs"]
+  spark["Spark 3.5.3<br/>Master, Worker y driver ETL"]
+  hdfs[("Hadoop HDFS 3.3.6<br/>NameNode + un DataNode<br/>Replicación 1")]
+  hive["Hive 4.0.1<br/>Metastore + HiveServer2"]
+  train["Scikit-learn 1.6.1<br/>Entrenamiento y evaluación"]
+  mlflow["MLflow 2.22.0<br/>Experimentos y modelos"]
+  artifacts[("Artefactos versionados<br/>Pipeline y métricas<br/>Puntero publicado con SHA-256")]
+  frontend -->|"HTTP / JSON"| api
+  api -->|"SQL"| postgres
+  api -->|"Lee modelo"| artifacts
+  airflow -->|"spark-submit"| spark
+  spark -->|"CSV / Parquet"| hdfs
+  spark -->|"Publica catálogo"| postgres
+  hive -->|"Tablas externas"| hdfs
+  airflow -->|"Thrift"| hive
+  airflow -->|"Ejecuta"| train
+  train -->|"Tracking"| mlflow
+  train -->|"Publica versión validada"| artifacts
+ end
+ analyst -->|"Consulta"| frontend
+ classDef actor fill:#0d3d70,color:#fff,stroke:#0a305b;
+ classDef container fill:#e4f1fc,color:#102842,stroke:#468cc8;
+ classDef storage fill:#d8eef6,color:#102842,stroke:#278ba5;
+ class analyst actor;
+ class frontend,api,airflow,spark,hive,train,mlflow container;
+ class postgres,hdfs,artifacts storage;

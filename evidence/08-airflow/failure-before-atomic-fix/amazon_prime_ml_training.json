@@ -1,0 +1,16 @@
+{
+  "conf": {},
+  "dag_id": "amazon_prime_ml_training",
+  "dag_run_id": "validation__20261204T145814",
+  "data_interval_end": "2026-12-04T14:58:16.971347+00:00",
+  "data_interval_start": "2026-12-04T14:58:16.971347+00:00",
+  "end_date": "2026-12-04T15:01:46.117058+00:00",
+  "execution_date": "2026-12-04T14:58:16.971347+00:00",
+  "external_trigger": true,
+  "last_scheduling_decision": "2026-12-04T15:01:46.114482+00:00",
+  "logical_date": "2026-12-04T14:58:16.971347+00:00",
+  "note": null,
+  "run_type": "manual",
+  "start_date": "2026-12-04T14:58:17.401135+00:00",
+  "state": "failed"
+}

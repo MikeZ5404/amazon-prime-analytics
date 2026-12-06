@@ -1,0 +1,93 @@
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: mlflow
+  namespace: prime-analytics
+spec:
+  replicas: 1
+  selector:
+    matchLabels:
+      app: mlflow
+  template:
+    metadata:
+      labels:
+        app: mlflow
+    spec:
+      containers:
+      - name: mlflow
+        image: prime-backend:1.0.0
+        imagePullPolicy: IfNotPresent
+        env:
+        - name: CATALOG_PASSWORD
+          valueFrom:
+            secretKeyRef:
+              name: prime-secrets
+              key: CATALOG_PASSWORD
+        - name: AIRFLOW_DB_PASSWORD
+          valueFrom:
+            secretKeyRef:
+              name: prime-secrets
+              key: AIRFLOW_DB_PASSWORD
+        - name: MLFLOW_DB_PASSWORD
+          valueFrom:
+            secretKeyRef:
+              name: prime-secrets
+              key: MLFLOW_DB_PASSWORD
+        - name: HIVE_DB_PASSWORD
+          valueFrom:
+            secretKeyRef:
+              name: prime-secrets
+              key: HIVE_DB_PASSWORD
+        - name: AIRFLOW_SECRET_KEY
+          valueFrom:
+            secretKeyRef:
+              name: prime-secrets
+              key: AIRFLOW_SECRET_KEY
+        - name: AIRFLOW_ADMIN_PASSWORD
+          valueFrom:
+            secretKeyRef:
+              name: prime-secrets
+              key: AIRFLOW_ADMIN_PASSWORD
+        - name: MLFLOW_BACKEND_STORE_URI
+          value: postgresql://mlflow:$(MLFLOW_DB_PASSWORD)@postgres:5432/mlflow
+        resources:
+          requests:
+            cpu: 100m
+            memory: 128Mi
+          limits:
+            cpu: '2'
+            memory: 512Mi
+        volumeMounts:
+        - name: mount-0
+          mountPath: /mlartifacts
+          readOnly: false
+        command:
+        - sh
+        - -c
+        - mlflow server --host 0.0.0.0 --port 5000 --workers 1 --backend-store-uri
+          $MLFLOW_BACKEND_STORE_URI --serve-artifacts --artifacts-destination /mlartifacts
+        readinessProbe:
+          tcpSocket:
+            port: 5000
+          initialDelaySeconds: 20
+          periodSeconds: 15
+      volumes:
+      - name: mount-0
+        persistentVolumeClaim:
+          claimName: mlartifacts
+      enableServiceLinks: false
+      securityContext:
+        fsGroup: 0
+---
+apiVersion: v1
+kind: Service
+metadata:
+  name: mlflow
+  namespace: prime-analytics
+spec:
+  selector:
+    app: mlflow
+  ports:
+  - name: tcp-5000
+    port: 5000
+    targetPort: 5000

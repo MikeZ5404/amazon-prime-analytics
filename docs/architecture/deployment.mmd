@@ -1,0 +1,11 @@
+flowchart TB
+ Host["Windows 11 · 12 GB RAM"] --> Engine["Docker Desktop / WSL2<br/>Una alternativa activa cada vez"]
+ Engine --> Compose["DOCKER COMPOSE<br/>amazon-prime-analytics<br/>Red propia y perfiles por etapas"]
+ Engine --> Mini["KUBERNETES / MINIKUBE<br/>Perfil y namespace: prime-analytics<br/>Un nodo · 2 CPU · 4 GiB"]
+ Compose --> Services["PostgreSQL · FastAPI · React/Nginx<br/>HDFS · Spark Master/Worker · Hive<br/>Airflow · MLflow"]
+ Mini --> Manifests["core.yaml · data.yaml · hive.yaml<br/>ml.yaml · airflow.yaml · tasks.yaml"]
+ Services --> Local["Persistencia de Compose<br/>Volúmenes de base, HDFS, MLflow y logs<br/>Bind mounts: data y modelos locales"]
+ Manifests --> PVC["Persistencia independiente en PVC<br/>PostgreSQL · HDFS · MLflow · logs<br/>Datos procesados y modelos propios"]
+ Local --> Demo["Demo ligera: PostgreSQL, API, frontend y MLflow<br/>Etapas pesadas detenidas; datos conservados"]
+ PVC --> Source["Código y configuración: solo lectura<br/>CSV y licencia copiados al PVC de datos<br/>Evidencia: evidence/13-kubernetes/runtime"]
+

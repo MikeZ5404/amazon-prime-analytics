@@ -1,0 +1,16 @@
+{
+  "conf": {},
+  "dag_id": "amazon_prime_etl_pipeline",
+  "dag_run_id": "validation__20261205T205624",
+  "data_interval_end": "2026-12-05T20:56:24.972630+00:00",
+  "data_interval_start": "2026-12-05T20:56:24.972630+00:00",
+  "end_date": "2026-12-05T20:58:42.653405+00:00",
+  "execution_date": "2026-12-05T20:56:24.972630+00:00",
+  "external_trigger": true,
+  "last_scheduling_decision": "2026-12-05T20:58:42.651738+00:00",
+  "logical_date": "2026-12-05T20:56:24.972630+00:00",
+  "note": null,
+  "run_type": "manual",
+  "start_date": "2026-12-05T20:56:26.036963+00:00",
+  "state": "success"
+}

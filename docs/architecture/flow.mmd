@@ -1,0 +1,20 @@
+flowchart TD
+ CSV[CSV original preservado] --> Hash[Esquema y SHA-256]
+ Hash --> HDFS[WebHDFS / raw]
+ HDFS --> Spark[Spark Master + Worker]
+ Spark --> Reject[Parquet de rechazados en HDFS]
+ Spark --> Parquet[Parquet procesado HDFS]
+ Parquet --> Hive[HiveServer2 + Metastore]
+ Spark --> Export[Exportación escalar local CSV + Parquet]
+ Spark --> PG[PostgreSQL: transacción idempotente]
+ Export --> ML[Dummy y Logistic Regression]
+ ML --> Tracking[MLflow]
+ ML --> Gate[Validación y publicación]
+ Gate --> API[FastAPI: versión publicada]
+ PG --> API
+ API --> React[React]
+ subgraph Orquestación
+  A[Validar fuente] --> B[Ingesta HDFS] --> C[Spark ETL y publicación] --> D[Hive] --> E[Verificar integridad] --> F[Disparar DAG de entrenamiento]
+  F --> G[Preparar y validar modelos] --> H[Registrar y publicar] --> I[Verificar inferencia]
+ end
+

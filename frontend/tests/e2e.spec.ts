@@ -1,0 +1,56 @@
+import {test,expect} from "@playwright/test";
+import {fileURLToPath} from "node:url";
+test("real dashboard, catalog, detail, prediction and metrics",async({page})=>{
+ const errors:string[]=[];
+ page.on("pageerror",e=>errors.push(e.message));
+ await page.goto("http://127.0.0.1:3000");
+ await expect(page.getByText("Contenidos",{exact:true})).toBeVisible();
+ await page.screenshot({path:fileURLToPath(new URL("../../evidence/12-dashboard/01-summary.png",import.meta.url)),fullPage:true});
+ const first=await page.locator('.stats .stat').nth(0).boundingBox();
+ const third=await page.locator('.stats .stat').nth(2).boundingBox();
+ if(!first||!third)throw new Error('Real indicators are not visible');
+ await page.screenshot({path:fileURLToPath(new URL('../../evidence/12-dashboard/report-summary.png',import.meta.url)),clip:{x:first.x,y:first.y,width:third.x+third.width-first.x,height:Math.max(first.height,third.height)}});
+ await page.locator("nav").getByRole("button",{name:/Catálogo/}).click();
+ await page.getByPlaceholder("Nombre de película o serie").fill("Love");
+ await expect(page.locator("tbody tr").first()).toContainText(/love/i);
+ await page.locator('.filters').getByRole('combobox',{name:/^Tipo/}).selectOption("Movie");
+ await page.locator('.filters').getByRole('combobox',{name:/^Género/}).selectOption("Drama");
+ await expect(page.locator("tbody tr").first()).toContainText(/love/i);
+ await expect(page.locator("tbody tr").first()).toContainText("Película");
+ await expect(page.locator("tbody tr").first()).toContainText("Drama");
+ await page.screenshot({path:fileURLToPath(new URL("../../evidence/12-dashboard/03-catalog.png",import.meta.url)),fullPage:true});
+ await page.locator("tbody button").first().click();
+ await expect(page.getByRole("dialog")).toBeVisible();
+ await page.screenshot({path:fileURLToPath(new URL("../../evidence/12-dashboard/04-detail.png",import.meta.url)),fullPage:true});
+ await page.getByRole("button",{name:"Cerrar detalle"}).click();
+ await page.getByPlaceholder("Nombre de película o serie").fill("__missing_test_title__");
+ await expect(page.locator(".empty")).toBeVisible();
+ await page.getByRole("button",{name:"Limpiar filtros",exact:true}).click();
+ await expect(page.locator("tbody tr").first()).toBeVisible();
+ await page.locator("nav").getByRole("button",{name:/Predicción/}).click();
+ await page.getByLabel("Géneros",{exact:true}).fill("Drama, Comedy");
+ await page.getByLabel("Descripción",{exact:true}).fill("A family reunites after a long journey across the country.");
+ await page.getByRole("button",{name:"Estimar clasificación",exact:true}).click();
+ await expect(page.getByText("Clasificación estimada",{exact:true})).toBeVisible();
+ await page.screenshot({path:fileURLToPath(new URL("../../evidence/12-dashboard/02-prediction.png",import.meta.url)),fullPage:true});
+ await page.getByText('Clasificación estimada',{exact:true}).locator('xpath=ancestor::section[1]').screenshot({path:fileURLToPath(new URL('../../evidence/12-dashboard/report-prediction.png',import.meta.url))});
+ await page.locator("nav").getByRole("button",{name:/Modelo/}).click();
+ await expect(page.getByText("Matriz de confusión",{exact:true})).toBeVisible();
+ await page.screenshot({path:fileURLToPath(new URL("../../evidence/12-dashboard/05-model.png",import.meta.url)),fullPage:true});
+ await page.locator("nav").getByRole("button",{name:/Análisis/}).click();
+ await expect(page.locator('.recharts-wrapper').first()).toBeVisible();
+ await page.screenshot({path:fileURLToPath(new URL("../../evidence/12-dashboard/06-analysis.png",import.meta.url)),fullPage:true});
+ await page.locator("nav").getByRole("button",{name:/Procesamiento/}).click();
+ await expect(page.getByText("Disponibilidad verificada por la API",{exact:true})).toBeVisible();
+ await expect(page.getByText("Historial de publicación",{exact:true})).toBeVisible();
+ await page.screenshot({path:fileURLToPath(new URL("../../evidence/12-dashboard/07-pipeline.png",import.meta.url)),fullPage:true});
+ expect(errors).toEqual([]);
+});
+
+test("an interrupted API request displays an error without fabricated indicators",async({page})=>{
+ await page.route("**/api/v1/analytics/summary*",route=>route.abort("failed"));
+ await page.goto("http://127.0.0.1:3000");
+ await expect(page.getByRole("alert")).toBeVisible();
+ await expect(page.locator(".stats .stat")).toHaveCount(0);
+});
+

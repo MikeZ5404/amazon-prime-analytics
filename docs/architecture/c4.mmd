@@ -1,0 +1,10 @@
+C4Context
+ title Figura 8. Contexto del prototipo académico
+ Person(analyst, "Analista", "Consulta el catálogo histórico y solicita estimaciones")
+ Person(admin, "Administrador", "Ejecuta y supervisa los procesos")
+ System(prime, "Prime Analytics", "ETL, analítica y clasificación de audiencia")
+ System_Ext(kaggle, "Kaggle / shivamb", "CSV histórico")
+ Rel(analyst, prime, "Consulta", "HTTP")
+ Rel(admin, prime, "Administra")
+ Rel(kaggle, prime, "Proporciona CSV estático")
+

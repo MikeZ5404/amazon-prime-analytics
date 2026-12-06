@@ -1,0 +1,126 @@
+[
+  {
+    "name": "Drama",
+    "total": 3687
+  },
+  {
+    "name": "Comedy",
+    "total": 2099
+  },
+  {
+    "name": "Action",
+    "total": 1657
+  },
+  {
+    "name": "Suspense",
+    "total": 1501
+  },
+  {
+    "name": "Kids",
+    "total": 1085
+  },
+  {
+    "name": "Documentary",
+    "total": 993
+  },
+  {
+    "name": "Special Interest",
+    "total": 980
+  },
+  {
+    "name": "Horror",
+    "total": 875
+  },
+  {
+    "name": "Romance",
+    "total": 674
+  },
+  {
+    "name": "Animation",
+    "total": 547
+  },
+  {
+    "name": "and Culture",
+    "total": 483
+  },
+  {
+    "name": "Arts",
+    "total": 483
+  },
+  {
+    "name": "Entertainment",
+    "total": 483
+  },
+  {
+    "name": "Science Fiction",
+    "total": 457
+  },
+  {
+    "name": "International",
+    "total": 355
+  },
+  {
+    "name": "TV Shows",
+    "total": 263
+  },
+  {
+    "name": "Adventure",
+    "total": 259
+  },
+  {
+    "name": "Western",
+    "total": 234
+  },
+  {
+    "name": "Sports",
+    "total": 160
+  },
+  {
+    "name": "Music Videos and Concerts",
+    "total": 155
+  },
+  {
+    "name": "Unscripted",
+    "total": 152
+  },
+  {
+    "name": "Arthouse",
+    "total": 141
+  },
+  {
+    "name": "LGBTQ",
+    "total": 113
+  },
+  {
+    "name": "Young Adult Audience",
+    "total": 87
+  },
+  {
+    "name": "Fitness",
+    "total": 83
+  },
+  {
+    "name": "Anime",
+    "total": 80
+  },
+  {
+    "name": "Fantasy",
+    "total": 68
+  },
+  {
+    "name": "Faith and Spirituality",
+    "total": 66
+  },
+  {
+    "name": "Military and War",
+    "total": 44
+  },
+  {
+    "name": "Historical",
+    "total": 31
+  },
+  {
+    "name": "Talk Show and Variety",
+    "total": 14
+  }
+]

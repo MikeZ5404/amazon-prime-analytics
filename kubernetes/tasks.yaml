@@ -1,0 +1,233 @@
+apiVersion: batch/v1
+kind: Job
+metadata:
+  name: etl
+  namespace: prime-analytics
+spec:
+  backoffLimit: 1
+  activeDeadlineSeconds: 1200
+  template:
+    metadata:
+      labels:
+        app: etl
+    spec:
+      containers:
+      - name: etl
+        image: prime-etl:1.0.0
+        imagePullPolicy: IfNotPresent
+        env:
+        - name: CATALOG_PASSWORD
+          valueFrom:
+            secretKeyRef:
+              name: prime-secrets
+              key: CATALOG_PASSWORD
+        - name: AIRFLOW_DB_PASSWORD
+          valueFrom:
+            secretKeyRef:
+              name: prime-secrets
+              key: AIRFLOW_DB_PASSWORD
+        - name: MLFLOW_DB_PASSWORD
+          valueFrom:
+            secretKeyRef:
+              name: prime-secrets
+              key: MLFLOW_DB_PASSWORD
+        - name: HIVE_DB_PASSWORD
+          valueFrom:
+            secretKeyRef:
+              name: prime-secrets
+              key: HIVE_DB_PASSWORD
+        - name: AIRFLOW_SECRET_KEY
+          valueFrom:
+            secretKeyRef:
+              name: prime-secrets
+              key: AIRFLOW_SECRET_KEY
+        - name: AIRFLOW_ADMIN_PASSWORD
+          valueFrom:
+            secretKeyRef:
+              name: prime-secrets
+              key: AIRFLOW_ADMIN_PASSWORD
+        - name: PROJECT_ROOT
+          value: /workspace
+        - name: PYTHONPATH
+          value: /workspace
+        - name: DATABASE_URL
+          value: postgresql://catalog:$(CATALOG_PASSWORD)@postgres:5432/catalog
+        - name: MLFLOW_TRACKING_URI
+          value: http://mlflow:5000
+        - name: HDFS_URL
+          value: hdfs://namenode:9000
+        - name: WEBHDFS_URL
+          value: http://namenode:9870
+        - name: OMP_NUM_THREADS
+          value: '1'
+        - name: OPENBLAS_NUM_THREADS
+          value: '1'
+        - name: MKL_NUM_THREADS
+          value: '1'
+        resources:
+          requests:
+            cpu: 100m
+            memory: 128Mi
+          limits:
+            cpu: '2'
+            memory: 1024Mi
+        volumeMounts:
+        - name: mount-0
+          mountPath: /workspace/data
+          readOnly: false
+        - name: mount-1
+          mountPath: /workspace/machine-learning/artifacts
+          readOnly: false
+        - name: mount-2
+          mountPath: /workspace/evidence
+          readOnly: false
+        command:
+        - /opt/spark/bin/spark-submit
+        - --master
+        - spark://spark-master:7077
+        - --driver-memory
+        - 512m
+        - --executor-memory
+        - 512m
+        - --conf
+        - spark.driver.host=etl
+        - --conf
+        - spark.driver.port=7078
+        - --conf
+        - spark.blockManager.port=7079
+        - --conf
+        - spark.driver.bindAddress=0.0.0.0
+        - /workspace/etl/src/pipeline.py
+      volumes:
+      - name: mount-0
+        persistentVolumeClaim:
+          claimName: processed-data
+      - name: mount-1
+        persistentVolumeClaim:
+          claimName: model-data
+      - name: mount-2
+        hostPath:
+          path: /project/evidence/13-kubernetes/runtime
+          type: Directory
+      enableServiceLinks: false
+      securityContext:
+        fsGroup: 0
+      restartPolicy: Never
+---
+apiVersion: v1
+kind: Service
+metadata:
+  name: etl
+  namespace: prime-analytics
+spec:
+  selector:
+    app: etl
+  ports:
+  - name: tcp-7078
+    port: 7078
+    targetPort: 7078
+  - name: tcp-7079
+    port: 7079
+    targetPort: 7079
+---
+apiVersion: batch/v1
+kind: Job
+metadata:
+  name: training
+  namespace: prime-analytics
+spec:
+  backoffLimit: 1
+  activeDeadlineSeconds: 1200
+  template:
+    metadata:
+      labels:
+        app: training
+    spec:
+      containers:
+      - name: training
+        image: prime-etl:1.0.0
+        imagePullPolicy: IfNotPresent
+        env:
+        - name: CATALOG_PASSWORD
+          valueFrom:
+            secretKeyRef:
+              name: prime-secrets
+              key: CATALOG_PASSWORD
+        - name: AIRFLOW_DB_PASSWORD
+          valueFrom:
+            secretKeyRef:
+              name: prime-secrets
+              key: AIRFLOW_DB_PASSWORD
+        - name: MLFLOW_DB_PASSWORD
+          valueFrom:
+            secretKeyRef:
+              name: prime-secrets
+              key: MLFLOW_DB_PASSWORD
+        - name: HIVE_DB_PASSWORD
+          valueFrom:
+            secretKeyRef:
+              name: prime-secrets
+              key: HIVE_DB_PASSWORD
+        - name: AIRFLOW_SECRET_KEY
+          valueFrom:
+            secretKeyRef:
+              name: prime-secrets
+              key: AIRFLOW_SECRET_KEY
+        - name: AIRFLOW_ADMIN_PASSWORD
+          valueFrom:
+            secretKeyRef:
+              name: prime-secrets
+              key: AIRFLOW_ADMIN_PASSWORD
+        - name: PROJECT_ROOT
+          value: /workspace
+        - name: PYTHONPATH
+          value: /workspace
+        - name: DATABASE_URL
+          value: postgresql://catalog:$(CATALOG_PASSWORD)@postgres:5432/catalog
+        - name: MLFLOW_TRACKING_URI
+          value: http://mlflow:5000
+        - name: HDFS_URL
+          value: hdfs://namenode:9000
+        - name: WEBHDFS_URL
+          value: http://namenode:9870
+        - name: OMP_NUM_THREADS
+          value: '1'
+        - name: OPENBLAS_NUM_THREADS
+          value: '1'
+        - name: MKL_NUM_THREADS
+          value: '1'
+        resources:
+          requests:
+            cpu: 100m
+            memory: 128Mi
+          limits:
+            cpu: '2'
+            memory: 1536Mi
+        volumeMounts:
+        - name: mount-0
+          mountPath: /workspace/data
+          readOnly: false
+        - name: mount-1
+          mountPath: /workspace/machine-learning/artifacts
+          readOnly: false
+        - name: mount-2
+          mountPath: /workspace/evidence
+          readOnly: false
+        command:
+        - python
+        - machine-learning/src/train.py
+      volumes:
+      - name: mount-0
+        persistentVolumeClaim:
+          claimName: processed-data
+      - name: mount-1
+        persistentVolumeClaim:
+          claimName: model-data
+      - name: mount-2
+        hostPath:
+          path: /project/evidence/13-kubernetes/runtime
+          type: Directory
+      enableServiceLinks: false
+      securityContext:
+        fsGroup: 0
+      restartPolicy: Never

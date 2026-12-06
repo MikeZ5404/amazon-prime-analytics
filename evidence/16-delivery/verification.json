@@ -1,0 +1,37 @@
+{
+  "checked_at": "2026-12-05T22:49:03.688230+00:00",
+  "passed": true,
+  "original_document_preserved": true,
+  "approved_body_styles_media_preserved": true,
+  "dataset_sha256": "ba54b448affd40f0813e470365b6860e647aead3a51e9196b93205eb0f031e8f",
+  "catalog_rows": 9668,
+  "published_version": "20261205T205919Z-754e3687",
+  "unit_test_counts": {
+    "unit": 20,
+    "spark-unit": 3,
+    "integration": 4,
+    "vitest": 1
+  },
+  "browser_environments": [
+    "Compose",
+    "Kubernetes"
+  ],
+  "kubernetes_integral": true,
+  "pdf_pages": 31,
+  "slides": 13,
+  "presentation_seconds": 900,
+  "figure_captions": [
+    8,
+    9,
+    10,
+    11,
+    12,
+    13,
+    14,
+    15,
+    16,
+    17,
+    18
+  ],
+  "requirements": 21
+}

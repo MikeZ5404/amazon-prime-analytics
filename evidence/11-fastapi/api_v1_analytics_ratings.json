@@ -1,0 +1,98 @@
+[
+  {
+    "name": "13+",
+    "total": 2117
+  },
+  {
+    "name": "16+",
+    "total": 1547
+  },
+  {
+    "name": "ALL",
+    "total": 1268
+  },
+  {
+    "name": "18+",
+    "total": 1243
+  },
+  {
+    "name": "R",
+    "total": 1010
+  },
+  {
+    "name": "PG-13",
+    "total": 393
+  },
+  {
+    "name": "7+",
+    "total": 385
+  },
+  {
+    "name": "Desconocido",
+    "total": 338
+  },
+  {
+    "name": "PG",
+    "total": 253
+  },
+  {
+    "name": "NR",
+    "total": 223
+  },
+  {
+    "name": "TV-14",
+    "total": 208
+  },
+  {
+    "name": "TV-PG",
+    "total": 169
+  },
+  {
+    "name": "TV-NR",
+    "total": 105
+  },
+  {
+    "name": "G",
+    "total": 93
+  },
+  {
+    "name": "TV-G",
+    "total": 81
+  },
+  {
+    "name": "TV-MA",
+    "total": 77
+  },
+  {
+    "name": "TV-Y",
+    "total": 74
+  },
+  {
+    "name": "TV-Y7",
+    "total": 39
+  },
+  {
+    "name": "UNRATED",
+    "total": 33
+  },
+  {
+    "name": "AGES_18_",
+    "total": 3
+  },
+  {
+    "name": "NC-17",
+    "total": 3
+  },
+  {
+    "name": "NOT_RATE",
+    "total": 3
+  },
+  {
+    "name": "AGES_16_",
+    "total": 2
+  },
+  {
+    "name": "ALL_AGES",
+    "total": 1
+  }
+]

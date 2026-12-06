@@ -1,0 +1,63 @@
+{
+  "last_run": {
+    "id": 6,
+    "finished_at": "2026-12-05T20:57:37.831351+00:00",
+    "metrics": {
+      "mode": "spark-cluster-hdfs",
+      "input": 9668,
+      "types": [
+        {
+          "type": "TV Show",
+          "total": 1854
+        },
+        {
+          "type": "Movie",
+          "total": 7814
+        }
+      ],
+      "rejected": 0,
+      "csv_bytes": 4658324,
+      "processed": 9668,
+      "started_at": "2026-12-05T20:57:12.221215+00:00",
+      "parquet_bytes": 2592252,
+      "source_sha256": "ba54b448affd40f0813e470365b6860e647aead3a51e9196b93205eb0f031e8f",
+      "storage_seconds": 8.01573037199978,
+      "extraction_seconds": 10.260980895999637,
+      "transformation_seconds": 6.686576674000207
+    }
+  },
+  "api": {
+    "service": "ok",
+    "database": true,
+    "catalog": true,
+    "model": true,
+    "ready": true
+  },
+  "etl": {
+    "started_at": "2026-12-05T20:57:12.221215+00:00",
+    "source_sha256": "ba54b448affd40f0813e470365b6860e647aead3a51e9196b93205eb0f031e8f",
+    "input": 9668,
+    "processed": 9668,
+    "rejected": 0,
+    "extraction_seconds": 10.260980895999637,
+    "transformation_seconds": 6.686576674000207,
+    "storage_seconds": 8.01573037199978,
+    "types": [
+      {
+        "type": "TV Show",
+        "total": 1854
+      },
+      {
+        "type": "Movie",
+        "total": 7814
+      }
+    ],
+    "mode": "spark-cluster-hdfs",
+    "csv_bytes": 4658324,
+    "parquet_bytes": 2592252,
+    "total_seconds": 26.80861968499994,
+    "loading_seconds": 9.861062115000095,
+    "rows_per_second": 360.6302791265854,
+    "published_postgres": true
+  }
+}
